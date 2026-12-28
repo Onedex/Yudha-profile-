@@ -25,7 +25,6 @@ import {
   normalizeAudioDataUrl,
   selectAudioRecorderOptions,
 } from './utils/serverPayload';
-import { IS_SUPABASE_CONFIGURED, submitKunjunganSummary } from './lib/supabase';
 
 function parseRouteFromHash() {
   if (typeof window === 'undefined') return 'home';
