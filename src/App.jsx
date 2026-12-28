@@ -1276,8 +1276,6 @@ export default function App() {
         <ConsentModal
           onClose={() => setConsentOpen(false)}
           onRunPermissionTest={handleRunPermissionTest}
-          permissions={permissions}
-          samples={samples}
           onFinishToTerminal={enterTerminalFromConsent}
         />
       )}
