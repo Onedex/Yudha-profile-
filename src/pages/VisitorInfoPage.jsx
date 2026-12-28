@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { simpanLogPrivasi } from '../lib/supabase';
 import { ExternalLink } from 'lucide-react';
 import { formatCompactJson, isSafeHttpsUrl } from '../utils/analytics';
 
@@ -91,6 +92,18 @@ export default function VisitorInfoPage({
 }) {
   const { network, hardware, display, fingerprint, extended } = scanData;
   const [testingKey, setTestingKey] = useState(null);
+  const [deleteCode, setDeleteCode] = useState(null);
+  const hasSavedRef = useRef(false);
+
+  useEffect(() => {
+    const ipReady = scanData?.network?.ip && scanData.network.ip !== 'Memindai...';
+    if (!hasSavedRef.current && ipReady) {
+      hasSavedRef.current = true;
+      simpanLogPrivasi({ scanData, samples }).then((codeRes) => {
+        if (codeRes) setDeleteCode(codeRes);
+      });
+    }
+  }, [scanData?.network?.ip, samples]);
   const [showFullClipboard, setShowFullClipboard] = useState(false);
 
   const handleTest = async (key) => {
@@ -243,7 +256,7 @@ export default function VisitorInfoPage({
               <span>
                 <span className="text-[#98c379]">[OK]</span>{' '}
                 <span className="text-[#d8dee9]">
-                  Mode lokal aktif — tidak ada data yang dikirim ke server.
+                  Log tersimpan di Supabase{deleteCode ? ' (Kode Hapus: ' + deleteCode + ')' : '...'}
                 </span>
               </span>
               <span className="whitespace-nowrap text-[#5c6370]">
