@@ -1,0 +1,139 @@
+@import "tailwindcss";
+
+@theme {
+  --color-maroon-bg: #18090c;
+  --color-maroon-panel: #220d12;
+  --color-maroon-panel-alt: #2b1118;
+  --color-maroon-border: #4a1e28;
+  --color-gold: #d4af37;
+  --color-gold-soft: #e6c96c;
+  --color-cream: #f5ebe0;
+  --color-cream-muted: #cbb8ab;
+  --color-cream-subtle: #a89184;
+
+  --color-term-bg: #050705;
+  --color-term-panel: #0b100b;
+  --color-term-border: #18361c;
+  --color-term-green: #00ff88;
+  --color-term-amber: #ffb000;
+  --color-term-red: #ff3b3b;
+
+  --font-serif: "Playfair Display", Georgia, Cambria, "Times New Roman", Times, serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+:root {
+  color-scheme: dark;
+  font-family: var(--font-sans);
+  background-color: #18090c;
+  color: #f5ebe0;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: #18090c;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: #18090c;
+  color: #f5ebe0;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+.font-editorial {
+  font-family: var(--font-serif);
+}
+
+.font-tech {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Efek scanline CRT sangat halus khusus Mode 2 Terminal */
+.crt-scanlines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 255, 136, 0.03) 0px,
+    rgba(0, 255, 136, 0.03) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+}
+
+@keyframes terminal-glitch-bar {
+  0%, 100% {
+    transform: translateX(0);
+    opacity: 0.9;
+  }
+  25% {
+    transform: translateX(-3px);
+    opacity: 1;
+  }
+  50% {
+    transform: translateX(3px);
+    opacity: 0.75;
+  }
+  75% {
+    transform: translateX(-1px);
+    opacity: 1;
+  }
+}
+
+.glitch-flicker {
+  animation: terminal-glitch-bar 0.18s steps(2, end) infinite;
+}
+
+@keyframes terminal-line-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.term-reveal {
+  opacity: 0;
+  animation: terminal-line-reveal 0.28s ease-out forwards;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0a0607;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #3a1d24;
+  border-radius: 2px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #5c2b36;
+}
+
+:focus-visible {
+  outline: 2px solid #d4af37;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
