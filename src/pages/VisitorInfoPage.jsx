@@ -1,48 +1,129 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { simpanLogPrivasi } from '../lib/supabase';
-import { ExternalLink } from 'lucide-react';
+import {
+  Activity,
+  ArrowLeft,
+  Bell,
+  Camera,
+  Check,
+  CheckCircle2,
+  Clipboard,
+  Clock,
+  Copy,
+  Database,
+  ExternalLink,
+  Eye,
+  EyeOff,
+  Globe,
+  HardDrive,
+  Laptop,
+  Loader2,
+  MapPin,
+  Mic,
+  ShieldCheck,
+  Smartphone,
+  Speaker,
+  Trash2,
+} from 'lucide-react';
 import { formatCompactJson, isSafeHttpsUrl } from '../utils/analytics';
 
-const PERMISSION_ROWS = [
-  { key: 'gps', name: 'Lokasi GPS' },
-  { key: 'camera', name: 'Kamera' },
-  { key: 'microphone', name: 'Rekam Suara 30 Detik' },
-  { key: 'mediaDevices', name: 'Daftar Perangkat' },
-  { key: 'clipboard', name: 'Isi Clipboard' },
-  { key: 'notification', name: 'Notifikasi' },
-  { key: 'gyroscope', name: 'Sensor Miring HP' },
+const PERMISSION_META = [
+  { key: 'gps', name: 'Lokasi GPS', icon: MapPin, accent: 'sky' },
+  { key: 'camera', name: 'Kamera', icon: Camera, accent: 'amber' },
+  { key: 'microphone', name: 'Rekam Suara 30 Detik', icon: Mic, accent: 'violet' },
+  { key: 'mediaDevices', name: 'Daftar Perangkat', icon: Speaker, accent: 'emerald' },
+  { key: 'clipboard', name: 'Isi Clipboard', icon: Clipboard, accent: 'amber' },
+  { key: 'notification', name: 'Notifikasi', icon: Bell, accent: 'sky' },
+  { key: 'gyroscope', name: 'Sensor Miring HP', icon: Smartphone, accent: 'violet' },
 ];
 
-function SectionTitle({ title, children }) {
+const ACCENT_BOX = {
+  emerald: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
+  sky: 'bg-sky-500/10 text-sky-400 border-sky-500/20',
+  amber: 'bg-amber-500/10 text-amber-400 border-amber-500/20',
+  violet: 'bg-violet-500/10 text-violet-400 border-violet-500/20',
+};
+
+function SectionHeader({ icon: Icon, accent = 'sky', title, subtitle, action }) {
   return (
-    <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-[12px] leading-relaxed sm:text-[13px]">
-      <h2 className="font-semibold text-[#56b6c2]">{title}</h2>
-      {children}
+    <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="flex min-w-0 items-center gap-2.5">
+        <span
+          className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border ${ACCENT_BOX[accent] || ACCENT_BOX.sky}`}
+        >
+          <Icon className="h-4 w-4" aria-hidden="true" />
+        </span>
+        <div className="min-w-0">
+          <h2 className="text-[13px] font-semibold tracking-tight text-slate-100 sm:text-sm">
+            {title}
+          </h2>
+          {subtitle && (
+            <p className="mt-0.5 text-[11px] leading-snug text-slate-400 sm:text-xs">{subtitle}</p>
+          )}
+        </div>
+      </div>
+      {action}
     </div>
   );
 }
 
-function InfoRow({ label, value, tone = 'default' }) {
+function StatusChip({ done, label, sublabel }) {
+  return (
+    <span
+      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors ${
+        done
+          ? 'border-emerald-500/25 bg-emerald-500/10 text-emerald-300'
+          : 'border-amber-500/25 bg-amber-500/10 text-amber-300'
+      }`}
+    >
+      {done ? (
+        <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-400" aria-hidden="true" />
+      ) : (
+        <Loader2 className="h-3 w-3 shrink-0 animate-spin text-amber-400" aria-hidden="true" />
+      )}
+      <span className="whitespace-nowrap">{label}</span>
+      {sublabel && (
+        <span className="font-tech text-[10px] text-emerald-200/80">· {sublabel}</span>
+      )}
+    </span>
+  );
+}
+
+function SpecRow({ label, value, tone = 'default' }) {
   const valColor =
-    tone === 'green'
-      ? 'text-[#98c379]'
-      : tone === 'cyan'
-        ? 'text-[#56b6c2]'
-        : tone === 'yellow'
-          ? 'text-[#e5c07b]'
-          : tone === 'red'
-            ? 'text-[#e06c75]'
-            : tone === 'muted'
-              ? 'text-[#5c6370]'
-              : 'text-[#e5e9f0]';
+    tone === 'emerald'
+      ? 'text-emerald-400'
+      : tone === 'sky'
+        ? 'text-sky-300'
+        : tone === 'amber'
+          ? 'text-amber-300'
+          : tone === 'muted'
+            ? 'text-slate-400'
+            : 'text-slate-100';
 
   return (
-    <div className="grid grid-cols-[138px_minmax(0,1fr)] gap-x-2 py-[1px] leading-[1.45] sm:grid-cols-[182px_minmax(0,1fr)]">
-      <dt className="shrink-0 text-[#e5c07b]">{label}</dt>
-      <dd className={`flex min-w-0 items-start gap-1.5 [overflow-wrap:anywhere] ${valColor}`}>
-        <span className="shrink-0 text-[#5c6370]">:</span>
-        <span className="min-w-0">{value || '-'}</span>
+    <div className="flex items-start justify-between gap-4 px-4 py-2.5 sm:px-5">
+      <dt className="shrink-0 text-[12px] text-slate-400 sm:text-[13px]">{label}</dt>
+      <dd
+        className={`min-w-0 max-w-[62%] text-right font-tech text-[12px] leading-snug [overflow-wrap:anywhere] sm:text-[12.5px] ${valColor}`}
+      >
+        {value || '-'}
       </dd>
+    </div>
+  );
+}
+
+function MetricTile({ label, value, tone = 'default' }) {
+  const valColor =
+    tone === 'emerald'
+      ? 'text-emerald-400'
+      : tone === 'rose'
+        ? 'text-rose-400'
+        : 'text-slate-100';
+  return (
+    <div className="rounded-xl border border-slate-800/90 bg-slate-950/60 px-3 py-2.5">
+      <div className="text-[11px] text-slate-400">{label}</div>
+      <div className={`mt-0.5 font-tech text-[13px] font-medium ${valColor}`}>{value}</div>
     </div>
   );
 }
@@ -93,17 +174,29 @@ export default function VisitorInfoPage({
   const { network, hardware, display, fingerprint, extended } = scanData;
   const [testingKey, setTestingKey] = useState(null);
   const [deleteCode, setDeleteCode] = useState(null);
+  const [supabaseStatus, setSupabaseStatus] = useState('idle');
   const hasSavedRef = useRef(false);
 
   useEffect(() => {
     const ipReady = scanData?.network?.ip && scanData.network.ip !== 'Memindai...';
     if (!hasSavedRef.current && ipReady) {
       hasSavedRef.current = true;
-      simpanLogPrivasi({ scanData, samples }).then((codeRes) => {
-        if (codeRes) setDeleteCode(codeRes);
-      });
+      setSupabaseStatus('saving');
+      simpanLogPrivasi({ scanData, samples })
+        .then((codeRes) => {
+          if (codeRes) {
+            setDeleteCode(codeRes);
+            setSupabaseStatus('saved');
+          } else {
+            setSupabaseStatus('unavailable');
+          }
+        })
+        .catch(() => {
+          setSupabaseStatus('unavailable');
+        });
     }
   }, [scanData?.network?.ip, samples]);
+
   const [showFullClipboard, setShowFullClipboard] = useState(false);
 
   const handleTest = async (key) => {
@@ -171,6 +264,7 @@ export default function VisitorInfoPage({
   const isStorageReady = Boolean(
     storageData?.cookies?.visitorId && storageData.cookies.visitorId !== '-',
   );
+  const allScanReady = isNetReady && isHardwareReady && isStorageReady;
   const hasLocalCaptures = Boolean(
     samples.gps || samples.camera || samples.microphone || samples.clipboard,
   );
@@ -183,17 +277,17 @@ export default function VisitorInfoPage({
       : `${canvasId} / ${audioId}`;
 
   return (
-    <div className="min-h-screen bg-[#0c0e10] font-tech text-[12px] leading-[1.5] text-[#d8dee9] sm:text-[13px]">
-      {/* Header Window Terminal Linux [● ● ●] */}
-      <header className="relative z-20 border-b border-[#23272e] bg-[#111418]">
-        <div className="mx-auto flex max-w-4xl items-center justify-between gap-2 px-3 py-2 sm:px-5">
+    <div className="min-h-screen bg-[#0B0F14] font-sans text-slate-200 antialiased">
+      {/* Top Navbar */}
+      <header className="sticky top-0 z-30 border-b border-slate-800/80 bg-[#0B0F14]/90 backdrop-blur-md">
+        <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
-            <span className="shrink-0 select-none text-[11px] tracking-[0.2em]" aria-hidden="true">
-              <span className="text-[#e06c75]">●</span>{' '}
-              <span className="text-[#e5c07b]">●</span>{' '}
-              <span className="text-[#98c379]">●</span>
+            <span className="flex shrink-0 items-center gap-1.5" aria-hidden="true">
+              <span className="h-2.5 w-2.5 rounded-full bg-rose-500/85" />
+              <span className="h-2.5 w-2.5 rounded-full bg-amber-400/85" />
+              <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/85" />
             </span>
-            <span className="truncate text-[11px] text-[#8a919e] sm:text-xs">
+            <span className="truncate text-[13px] font-medium text-slate-200 sm:text-sm">
               yudhajakharia — data perangkat
             </span>
           </div>
@@ -201,259 +295,299 @@ export default function VisitorInfoPage({
           <button
             type="button"
             onClick={onBackHome}
-            className="shrink-0 cursor-pointer whitespace-nowrap px-1.5 py-0.5 text-[11px] text-[#56b6c2] transition-colors hover:bg-[#1e2228] hover:text-[#e5e9f0] sm:text-xs"
+            className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-700/80 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-200 transition-colors hover:border-slate-500 hover:bg-slate-800 hover:text-white active:scale-[0.98]"
           >
-            [&larr; Kembali]
+            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Kembali</span>
           </button>
         </div>
       </header>
 
-      <main className="mx-auto max-w-4xl space-y-6 px-3.5 py-5 sm:px-5 sm:py-6">
-        {/* 1. Pembuka & Status Pemindaian */}
-        <section className="space-y-1.5">
-          <div
-            className="term-reveal flex items-baseline gap-2 text-[12px] leading-relaxed sm:text-[13px]"
-            style={{ animationDelay: '0ms' }}
-          >
-            <span className="shrink-0 select-none font-semibold text-[#98c379]">&gt;</span>
-            <span className="font-medium text-[#e5e9f0]">
-              Memindai informasi yang terbaca dari perangkat Anda...
-            </span>
+      <main className="mx-auto max-w-3xl space-y-5 px-4 py-5 pb-10 sm:space-y-6 sm:px-6 sm:py-6">
+        {/* 1. Kartu Status Pemindaian */}
+        <section
+          className="term-reveal rounded-2xl border border-slate-800 bg-[#111827] p-4 shadow-sm sm:p-5"
+          style={{ animationDelay: '0ms' }}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5">
+              <span className="relative flex h-2.5 w-2.5 shrink-0">
+                <span
+                  className={`absolute inline-flex h-full w-full animate-ping rounded-full opacity-70 ${
+                    allScanReady ? 'bg-emerald-400' : 'bg-amber-400'
+                  }`}
+                />
+                <span
+                  className={`relative inline-flex h-2.5 w-2.5 rounded-full ${
+                    allScanReady ? 'bg-emerald-400' : 'bg-amber-400'
+                  }`}
+                />
+              </span>
+              <h1 className="text-sm font-semibold text-slate-100 sm:text-[15px]">
+                {allScanReady ? 'Pemindaian Selesai' : 'Memindai Perangkat...'}
+              </h1>
+            </div>
+
+            <div className="inline-flex items-center gap-1.5 font-tech text-[11px] text-slate-400 sm:text-xs">
+              <Clock className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
+              <span>{liveClock}</span>
+              <span className="text-slate-600">·</span>
+              <span>aktif {telemetry.elapsedSec} dtk</span>
+            </div>
           </div>
 
-          <div className="space-y-0.5 pl-0 text-[12px] sm:pl-3">
-            <div className="term-reveal" style={{ animationDelay: '120ms' }}>
-              <span className={isNetReady ? 'text-[#98c379]' : 'text-[#e5c07b]'}>
-                {isNetReady ? '[OK]' : '[..]'}
-              </span>{' '}
-              <span className="text-[#d8dee9]">
-                Mengecek lokasi &amp; jaringan internet Anda...
+          <div className="mt-3.5 flex flex-wrap gap-2">
+            <StatusChip done={isNetReady} label="Lokasi & Jaringan" />
+            <StatusChip done={isHardwareReady} label="Spesifikasi Perangkat" />
+            <StatusChip done={isStorageReady} label="Jejak Browser" />
+            {supabaseStatus === 'unavailable' ? (
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-700 bg-slate-800/80 px-2.5 py-1 text-[11px] font-medium text-slate-300">
+                <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
+                <span className="whitespace-nowrap">Log Supabase · Lokal</span>
               </span>
-            </div>
-
-            <div className="term-reveal" style={{ animationDelay: '260ms' }}>
-              <span className={isHardwareReady ? 'text-[#98c379]' : 'text-[#e5c07b]'}>
-                {isHardwareReady ? '[OK]' : '[..]'}
-              </span>{' '}
-              <span className="text-[#d8dee9]">
-                Membaca spesifikasi perangkat yang Anda pakai...
-              </span>
-            </div>
-
-            <div className="term-reveal" style={{ animationDelay: '400ms' }}>
-              <span className={isStorageReady ? 'text-[#98c379]' : 'text-[#e5c07b]'}>
-                {isStorageReady ? '[OK]' : '[..]'}
-              </span>{' '}
-              <span className="text-[#d8dee9]">
-                Mengecek jejak penyimpanan di browser Anda...
-              </span>
-            </div>
-
-            <div
-              className="term-reveal flex flex-wrap items-baseline gap-x-2 gap-y-0.5 pt-0.5"
-              style={{ animationDelay: '520ms' }}
-            >
-              <span>
-                <span className="text-[#98c379]">[OK]</span>{' '}
-                <span className="text-[#d8dee9]">
-                  Log tersimpan di Supabase{deleteCode ? ' (Kode Hapus: ' + deleteCode + ')' : '...'}
-                </span>
-              </span>
-              <span className="whitespace-nowrap text-[#5c6370]">
-                # {liveClock} · aktif {telemetry.elapsedSec} dtk
-              </span>
-            </div>
+            ) : (
+              <StatusChip
+                done={supabaseStatus === 'saved'}
+                label="Log Supabase"
+                sublabel={deleteCode || undefined}
+              />
+            )}
           </div>
         </section>
 
-        {/* Hasil Uji Izin Lokal (jika pengguna mencoba di tahap persetujuan) */}
-        <section className="term-reveal space-y-1.5" style={{ animationDelay: '580ms' }}>
-          <SectionTitle title="=== HASIL UJI IZIN LOKAL (HANYA DI PERANGKAT ANDA) ===" />
-          <div className="space-y-2 pl-0 sm:pl-2">
-            {!hasLocalCaptures ? (
-              <p className="text-[12px] text-[#5c6370]">
-                # Belum ada izin pribadi yang diaktifkan. Anda dapat mencobanya secara manual di
-                bagian &quot;Uji Akses Pribadi&quot; di bawah.
+        {/* 2. Hasil Uji Izin Lokal (3 Kartu Terpisah) */}
+        <section
+          className="term-reveal space-y-3"
+          style={{ animationDelay: '90ms' }}
+        >
+          <SectionHeader
+            icon={ShieldCheck}
+            accent="emerald"
+            title="Hasil Uji Izin Lokal"
+            subtitle="Hanya tampil sementara di perangkat Anda"
+          />
+
+          {!hasLocalCaptures ? (
+            <div className="rounded-2xl border border-dashed border-slate-800 bg-[#111827]/70 px-4 py-5 text-center">
+              <p className="text-xs leading-relaxed text-slate-400 sm:text-[13px]">
+                Belum ada izin pribadi yang diaktifkan. Anda dapat mencobanya satu per satu di
+                bagian <span className="font-medium text-slate-200">Uji Akses Pribadi</span> di
+                bawah.
               </p>
-            ) : (
-              <div className="space-y-2.5">
-                {samples.gps && (
-                  <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                    <span className="font-semibold text-[#98c379]">[TERTANGKAP LOKAL]</span>
-                    <span className="text-[#e5c07b]">Lokasi GPS:</span>
-                    <span className="text-[#e5e9f0]">
-                      {samples.gps.lat.toFixed(5)}, {samples.gps.lng.toFixed(5)} (akurasi ±
-                      {samples.gps.accuracy} m)
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {/* a. Kartu Lokasi GPS */}
+              {samples.gps && (
+                <article className="overflow-hidden rounded-2xl border border-slate-800 bg-[#111827]">
+                  <div className="flex flex-wrap items-center gap-3 p-4">
+                    <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-sky-500/20 bg-sky-500/10 text-sky-400">
+                      <MapPin className="h-5 w-5" aria-hidden="true" />
                     </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="text-[13px] font-semibold text-slate-100">Lokasi GPS</div>
+                      <div className="mt-0.5 font-tech text-[12px] text-sky-300 [overflow-wrap:anywhere]">
+                        {samples.gps.lat.toFixed(5)}, {samples.gps.lng.toFixed(5)}
+                      </div>
+                      <div className="mt-0.5 text-[11px] text-slate-400">
+                        Akurasi ±{samples.gps.accuracy} meter
+                      </div>
+                    </div>
                     {safeGoogleMapsUrl && (
                       <a
                         href={safeGoogleMapsUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-[#56b6c2] underline underline-offset-2 hover:text-[#e5e9f0]"
+                        className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-sky-500/30 bg-sky-500/15 px-3.5 py-2 text-xs font-medium text-sky-200 transition-colors hover:bg-sky-500/25 hover:text-white active:scale-[0.98]"
                       >
-                        <span>buka peta</span>
-                        <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                        <span>Buka Peta</span>
+                        <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                       </a>
                     )}
                   </div>
-                )}
+                  {safeOsmEmbedUrl && (
+                    <div className="border-t border-slate-800/80 bg-slate-950/60">
+                      <iframe
+                        title="Peta OpenStreetMap Lokasi Pengunjung"
+                        src={safeOsmEmbedUrl}
+                        className="h-36 w-full border-0"
+                        loading="lazy"
+                      />
+                    </div>
+                  )}
+                </article>
+              )}
 
-                {samples.camera && (
-                  <div className="flex flex-wrap items-center gap-3">
+              {/* b. Kartu Pratinjau Kamera */}
+              {samples.camera && (
+                <article className="flex items-center gap-3.5 rounded-2xl border border-slate-800 bg-[#111827] p-4">
+                  <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-slate-700/80 bg-slate-950 sm:h-20 sm:w-20">
                     <img
                       src={samples.camera.imageDataUrl}
                       alt="Pratinjau kamera lokal"
-                      className="h-20 w-28 shrink-0 border border-[#23272e] object-cover"
+                      className="h-full w-full scale-x-[-1] object-cover"
                     />
-                    <div className="space-y-0.5">
-                      <div className="font-semibold text-[#98c379]">
-                        [TERTANGKAP LOKAL] Pratinjau Kamera
-                      </div>
-                      <div className="text-[11px] text-[#5c6370]">
-                        Hanya tersimpan sementara di memori browser Anda.
-                      </div>
-                    </div>
                   </div>
-                )}
-
-                {samples.microphone && (
-                  <div className="max-w-md space-y-1">
-                    <div className="font-semibold text-[#98c379]">
-                      [TERTANGKAP LOKAL] Sampel Suara
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-1.5">
+                      <Camera className="h-3.5 w-3.5 shrink-0 text-amber-400" aria-hidden="true" />
+                      <h3 className="text-[13px] font-semibold text-slate-100">Pratinjau Kamera</h3>
                     </div>
-                    {!samples.microphone.active && samples.microphone.audioBase64 && (
-                      <audio
-                        controls
-                        preload="metadata"
-                        src={samples.microphone.audioBase64}
-                        className="h-8 w-full"
-                        aria-label="Pemutar sampel suara lokal"
-                      />
-                    )}
+                    <p className="mt-1 text-xs leading-relaxed text-slate-400">
+                      Foto ini hanya tersimpan sementara di memori browser Anda.
+                    </p>
                   </div>
-                )}
+                </article>
+              )}
 
-                {samples.clipboard && (
-                  <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 [overflow-wrap:anywhere]">
-                    <span className="font-semibold text-[#98c379]">[TERTANGKAP LOKAL]</span>
-                    <span className="text-[#e5c07b]">Isi Clipboard:</span>
-                    <span className="text-[#e5e9f0]">
-                      {samples.clipboard.charCount} karakter ·{' '}
+              {/* c. Kartu Isi Clipboard */}
+              {samples.clipboard && (
+                <article className="flex items-center gap-3 rounded-2xl border border-slate-800 bg-[#111827] p-4">
+                  <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-amber-500/20 bg-amber-500/10 text-amber-400">
+                    <Clipboard className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                      <h3 className="text-[13px] font-semibold text-slate-100">Isi Clipboard</h3>
+                      <span className="font-tech text-[11px] text-slate-400">
+                        {samples.clipboard.charCount} karakter
+                      </span>
+                    </div>
+                    <p className="mt-0.5 font-tech text-[12px] text-slate-300 [overflow-wrap:anywhere]">
                       {showFullClipboard && samples.clipboard.fullText
                         ? samples.clipboard.fullText
                         : samples.clipboard.maskedPreview}
-                    </span>
-                    {samples.clipboard.charCount > 0 && (
-                      <button
-                        type="button"
-                        onClick={() => setShowFullClipboard((prev) => !prev)}
-                        className="cursor-pointer text-[11px] text-[#56b6c2] hover:underline"
-                      >
-                        {showFullClipboard ? '[sembunyikan]' : '[lihat]'}
-                      </button>
-                    )}
+                    </p>
                   </div>
-                )}
-              </div>
-            )}
-          </div>
+                  {samples.clipboard.charCount > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setShowFullClipboard((prev) => !prev)}
+                      className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full border border-slate-700 bg-slate-800/80 px-3 py-1.5 text-[11px] font-medium text-slate-200 transition-colors hover:border-amber-400/50 hover:text-amber-200 active:scale-[0.98]"
+                    >
+                      {showFullClipboard ? (
+                        <>
+                          <EyeOff className="h-3 w-3" aria-hidden="true" />
+                          <span>Tutup</span>
+                        </>
+                      ) : (
+                        <>
+                          <Eye className="h-3 w-3" aria-hidden="true" />
+                          <span>Lihat</span>
+                        </>
+                      )}
+                    </button>
+                  )}
+                </article>
+              )}
+
+              {/* Bonus: Kartu Sampel Suara jika direkam */}
+              {samples.microphone && (
+                <article className="space-y-2.5 rounded-2xl border border-slate-800 bg-[#111827] p-4">
+                  <div className="flex items-center gap-3">
+                    <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-violet-500/20 bg-violet-500/10 text-violet-400">
+                      <Mic className="h-4.5 w-4.5" aria-hidden="true" />
+                    </span>
+                    <div>
+                      <h3 className="text-[13px] font-semibold text-slate-100">Sampel Suara</h3>
+                      <p className="text-[11px] text-slate-400">
+                        {samples.microphone.active
+                          ? `Sedang merekam ${samples.microphone.elapsedSec || 0}/${samples.microphone.durationSec || 30} detik`
+                          : 'Tersimpan sementara di browser'}
+                      </p>
+                    </div>
+                  </div>
+                  {!samples.microphone.active && samples.microphone.audioBase64 && (
+                    <audio
+                      controls
+                      preload="metadata"
+                      src={samples.microphone.audioBase64}
+                      className="h-9 w-full"
+                      aria-label="Pemutar sampel suara lokal"
+                    />
+                  )}
+                </article>
+              )}
+            </div>
+          )}
         </section>
 
-        {/* 2. Ringkasan Data Diri & Perangkat Anda */}
-        <section className="term-reveal space-y-1.5" style={{ animationDelay: '620ms' }}>
-          <SectionTitle title="=== RINGKASAN DATA DIRI & PERANGKAT ANDA ===" />
-          <div className="pl-0 sm:pl-2">
-            <div
-              className="mb-1.5 select-none overflow-hidden whitespace-nowrap text-[#5c6370]"
-              aria-hidden="true"
-            >
-              ────────────────────────────────────────
-            </div>
+        {/* 3. Ringkasan Data Diri & Perangkat Anda */}
+        <section
+          className="term-reveal space-y-3"
+          style={{ animationDelay: '160ms' }}
+        >
+          <SectionHeader
+            icon={Laptop}
+            accent="sky"
+            title="Ringkasan Data Diri & Perangkat Anda"
+            subtitle="Informasi dasar yang terbaca otomatis oleh browser"
+          />
 
-            <dl className="space-y-0.5">
-              <InfoRow
+          <div className="overflow-hidden rounded-2xl border border-slate-800 bg-[#111827]">
+            <dl className="divide-y divide-slate-800/80">
+              <SpecRow
                 label="Sistem HP / Laptop"
                 value={cleanLoadingText(hardware?.platform)}
-                tone="green"
+                tone="emerald"
               />
-              <InfoRow
+              <SpecRow
                 label="Area Layar Aktif"
                 value={`${display?.viewport || '-'} (${formatOnlineLabel(hardware?.onlineStatus)})`}
               />
-              <InfoRow label="Ukuran Layar" value={display?.screenResolution} />
-              <InfoRow
+              <SpecRow label="Ukuran Layar" value={display?.screenResolution} />
+              <SpecRow
                 label="Ketajaman Layar"
                 value={`${display?.pixelRatio || '-'} (${display?.colorDepth || '-'}, ${display?.orientation || '-'})`}
               />
-              <InfoRow label="Jumlah Prosesor" value={hardware?.cpuCores} />
-              <InfoRow label="Perkiraan RAM" value={hardware?.deviceMemory} />
-              <InfoRow
+              <SpecRow label="Jumlah Prosesor" value={hardware?.cpuCores} />
+              <SpecRow label="Perkiraan RAM" value={hardware?.deviceMemory} />
+              <SpecRow
                 label="Chip Grafis"
                 value={cleanLoadingText(fingerprint?.gpuRenderer)}
-                tone="cyan"
+                tone="sky"
               />
-              <InfoRow
+              <SpecRow
                 label="Sisa Baterai"
                 value={cleanLoadingText(extended?.batteryStatus || hardware?.battery)}
               />
-              <InfoRow label="Kualitas Suara" value={cleanLoadingText(extended?.audioHardware)} />
-              <InfoRow
+              <SpecRow label="Kualitas Suara" value={cleanLoadingText(extended?.audioHardware)} />
+              <SpecRow
                 label="Zona Waktu"
                 value={`${hardware?.timezone || '-'} (${hardware?.timezoneOffset || '-'})`}
               />
-              <InfoRow
+              <SpecRow
                 label="Bahasa Browser"
                 value={`${hardware?.primaryLanguage || '-'} [${hardware?.language || '-'}]`}
               />
-              <InfoRow label="Mode Tampilan" value={formatThemeLabel(extended?.colorScheme)} />
-              <InfoRow
+              <SpecRow label="Mode Tampilan" value={formatThemeLabel(extended?.colorScheme)} />
+              <SpecRow
                 label="Pemblokir Iklan"
                 value={cleanLoadingText(extended?.adBlocker)}
-                tone={String(extended?.adBlocker || '').startsWith('Ya') ? 'yellow' : 'default'}
+                tone={String(extended?.adBlocker || '').startsWith('Ya') ? 'amber' : 'default'}
               />
-            </dl>
-
-            <div
-              className="my-1.5 select-none overflow-hidden whitespace-nowrap text-[#5c6370]"
-              aria-hidden="true"
-            >
-              ────────────────────────────────────────
-            </div>
-
-            <dl className="space-y-0.5">
-              <InfoRow
+              <SpecRow
                 label="Alamat IP Internet"
                 value={cleanLoadingText(network?.ip)}
-                tone="green"
+                tone="emerald"
               />
-              <InfoRow label="Kota & Provider" value={cleanLoadingText(locationWithIsp)} />
-              <InfoRow label="Kecepatan & Koneksi" value={networkCompact} />
-              <InfoRow
+              <SpecRow label="Kota & Provider" value={cleanLoadingText(locationWithIsp)} />
+              <SpecRow label="Kecepatan & Koneksi" value={networkCompact} />
+              <SpecRow
                 label="Deteksi VPN / Proxy"
                 value={cleanLoadingText(network?.vpnEstimate)}
                 tone={
-                  String(network?.vpnEstimate || '').includes('Terindikasi') ? 'yellow' : 'default'
+                  String(network?.vpnEstimate || '').includes('Terindikasi') ? 'amber' : 'default'
                 }
               />
-              <InfoRow
+              <SpecRow
                 label="Datang dari Link"
                 value={formatReferrerLabel(network?.referrer)}
                 tone="muted"
               />
-              <InfoRow label="Selisih Jam HP" value={cleanLoadingText(network?.clockSkew)} />
-            </dl>
-
-            <div
-              className="my-1.5 select-none overflow-hidden whitespace-nowrap text-[#5c6370]"
-              aria-hidden="true"
-            >
-              ────────────────────────────────────────
-            </div>
-
-            <dl className="space-y-0.5">
-              <InfoRow label="ID Unik Perangkat" value={combinedDeviceId} tone="yellow" />
-              <InfoRow
+              <SpecRow label="Selisih Jam HP" value={cleanLoadingText(network?.clockSkew)} />
+              <SpecRow label="ID Unik Perangkat" value={combinedDeviceId} tone="amber" />
+              <SpecRow
                 label="Info Browser"
                 value={cleanLoadingText(hardware?.userAgent)}
                 tone="muted"
@@ -462,199 +596,234 @@ export default function VisitorInfoPage({
           </div>
         </section>
 
-        {/* 3. Jejak yang Disimpan di Browser Anda */}
-        <section className="term-reveal space-y-1.5" style={{ animationDelay: '780ms' }}>
-          <SectionTitle title="=== JEJAK YANG DISIMPAN DI BROWSER ANDA ===">
-            <button
-              type="button"
-              onClick={onClearOriginStorage}
-              disabled={isClearingStorage}
-              className="cursor-pointer whitespace-nowrap text-[11px] text-[#e06c75] transition-colors hover:bg-[#e06c75]/15 hover:underline disabled:opacity-40 sm:text-xs"
-            >
-              {isClearingStorage ? '[ Menghapus... ]' : '[ Hapus Jejak Browser ]'}
-            </button>
-          </SectionTitle>
+        {/* 4. Jejak yang Disimpan di Browser Anda */}
+        <section
+          className="term-reveal space-y-3"
+          style={{ animationDelay: '220ms' }}
+        >
+          <SectionHeader
+            icon={Database}
+            accent="violet"
+            title="Jejak yang Disimpan di Browser Anda"
+            subtitle="Catatan kecil yang bisa ditanam situs tanpa pop-up izin"
+            action={
+              <button
+                type="button"
+                onClick={onClearOriginStorage}
+                disabled={isClearingStorage}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-1.5 text-[11px] font-medium text-rose-300 transition-colors hover:bg-rose-500/20 hover:text-rose-200 disabled:opacity-40"
+              >
+                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{isClearingStorage ? 'Menghapus...' : 'Hapus Jejak Browser'}</span>
+              </button>
+            }
+          />
 
-          <p className="pl-0 text-[11px] text-[#5c6370] sm:pl-2 sm:text-xs">
-            # Situs ini bisa menanam catatan kecil di HP/laptop Anda tanpa izin pop-up.
-          </p>
-
-          <div className="space-y-2.5 pl-0 pt-0.5 sm:pl-2">
-            <div>
-              <div className="text-[#56b6c2]"># Cookies (Penanda Pengunjung):</div>
-              <div className="pl-2 text-[#e5e9f0] [overflow-wrap:anywhere]">
-                <div>
-                  <span className="text-[#e5c07b]">ID Pengunjung</span> ={' '}
-                  <span className="text-[#98c379]">{cookiesInfo.visitorId}</span>
-                </div>
-                <div>
-                  <span className="text-[#e5c07b]">Kunjungan Terakhir</span> ={' '}
-                  {cookiesInfo.lastVisit}
-                </div>
-                {cookiesInfo.raw && (
-                  <div className="text-[#5c6370]">
-                    data mentah = &quot;{cleanLoadingText(cookiesInfo.raw)}&quot;
-                  </div>
-                )}
+          <div className="divide-y divide-slate-800/80 overflow-hidden rounded-2xl border border-slate-800 bg-[#111827]">
+            {/* Cookies */}
+            <div className="space-y-1.5 px-4 py-3.5 sm:px-5">
+              <div className="text-xs font-semibold text-violet-300">
+                Cookies (Penanda Pengunjung)
               </div>
-            </div>
-
-            <div>
-              <div className="text-[#56b6c2]">
-                # Penyimpanan Lokal ({lsInfo.available ? `${lsInfo.count} data` : 'diblokir'}):
-              </div>
-              <div className="pl-2 text-[#e5e9f0] [overflow-wrap:anywhere]">
-                {!lsInfo.available ? (
-                  <div className="text-[#e06c75]">(diblokir oleh pengaturan browser)</div>
-                ) : lsInfo.entries.length === 0 ? (
-                  <div className="text-[#5c6370]">(kosong)</div>
-                ) : (
-                  lsInfo.entries.map((entry) => (
-                    <div key={entry.key}>
-                      <span className="text-[#e5c07b]">{entry.key}</span> = {entry.value}
-                    </div>
-                  ))
-                )}
-              </div>
-            </div>
-
-            <div>
-              <div className="text-[#56b6c2]">
-                # Penyimpanan Sesi Tab ({ssInfo.available ? `${ssInfo.count} data` : 'diblokir'}):
-              </div>
-              <div className="pl-2 text-[#e5e9f0] [overflow-wrap:anywhere]">
-                {!ssInfo.available ? (
-                  <div className="text-[#e06c75]">(diblokir oleh pengaturan browser)</div>
-                ) : ssInfo.entries.length === 0 ? (
-                  <div className="text-[#5c6370]">(kosong)</div>
-                ) : (
-                  ssInfo.entries.map((entry) => (
-                    <div key={entry.key}>
-                      <span className="text-[#e5c07b]">{entry.key}</span> = {entry.value}
-                    </div>
-                  ))
-                )}
-              </div>
-            </div>
-
-            <div>
-              <div className="text-[#56b6c2]"># Database Browser (IndexedDB):</div>
-              <div className="pl-2 text-[#e5e9f0] [overflow-wrap:anywhere]">
-                <div>
-                  <span className="text-[#e5c07b]">Jumlah catatan</span> ={' '}
-                  {idbInfo.supported ? idbInfo.totalRecords : 'tidak didukung browser'}
-                </div>
-                <div>
-                  <span className="text-[#e5c07b]">Catatan terakhir</span> ={' '}
-                  <span className={idbInfo.lastRecord ? 'text-[#98c379]' : 'text-[#5c6370]'}>
-                    {idbInfo.lastRecord ? formatCompactJson(idbInfo.lastRecord) : '(kosong)'}
+              <div className="space-y-1 text-[12px]">
+                <div className="flex items-start justify-between gap-3">
+                  <span className="text-slate-400">ID Pengunjung</span>
+                  <span className="font-tech text-emerald-400 [overflow-wrap:anywhere]">
+                    {cookiesInfo.visitorId}
                   </span>
                 </div>
+                <div className="flex items-start justify-between gap-3">
+                  <span className="text-slate-400">Kunjungan Terakhir</span>
+                  <span className="text-right font-tech text-slate-200 [overflow-wrap:anywhere]">
+                    {cookiesInfo.lastVisit}
+                  </span>
+                </div>
+                {cookiesInfo.raw && (
+                  <p className="pt-0.5 font-tech text-[11px] text-slate-500 [overflow-wrap:anywhere]">
+                    {cleanLoadingText(cookiesInfo.raw)}
+                  </p>
+                )}
               </div>
+            </div>
+
+            {/* LocalStorage */}
+            <div className="space-y-1.5 px-4 py-3.5 sm:px-5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-violet-300">Penyimpanan Lokal</span>
+                <span className="font-tech text-[11px] text-slate-400">
+                  {lsInfo.available ? `${lsInfo.count} data` : 'diblokir'}
+                </span>
+              </div>
+              {!lsInfo.available ? (
+                <p className="text-xs text-rose-400">Diblokir oleh pengaturan browser</p>
+              ) : lsInfo.entries.length === 0 ? (
+                <p className="text-xs text-slate-500">Kosong</p>
+              ) : (
+                <div className="space-y-1 text-[12px]">
+                  {lsInfo.entries.map((entry) => (
+                    <div key={entry.key} className="flex items-start justify-between gap-3">
+                      <span className="shrink-0 text-slate-400">{entry.key}</span>
+                      <span className="text-right font-tech text-slate-200 [overflow-wrap:anywhere]">
+                        {entry.value}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* SessionStorage */}
+            <div className="space-y-1.5 px-4 py-3.5 sm:px-5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-violet-300">Penyimpanan Sesi Tab</span>
+                <span className="font-tech text-[11px] text-slate-400">
+                  {ssInfo.available ? `${ssInfo.count} data` : 'diblokir'}
+                </span>
+              </div>
+              {!ssInfo.available ? (
+                <p className="text-xs text-rose-400">Diblokir oleh pengaturan browser</p>
+              ) : ssInfo.entries.length === 0 ? (
+                <p className="text-xs text-slate-500">Kosong</p>
+              ) : (
+                <div className="space-y-1 text-[12px]">
+                  {ssInfo.entries.map((entry) => (
+                    <div key={entry.key} className="flex items-start justify-between gap-3">
+                      <span className="shrink-0 text-slate-400">{entry.key}</span>
+                      <span className="text-right font-tech text-slate-200 [overflow-wrap:anywhere]">
+                        {entry.value}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* IndexedDB */}
+            <div className="space-y-1.5 px-4 py-3.5 sm:px-5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="flex items-center gap-1.5 text-xs font-semibold text-violet-300">
+                  <HardDrive className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Database Browser (IndexedDB)</span>
+                </span>
+                <span className="font-tech text-[11px] text-slate-400">
+                  {idbInfo.supported ? `${idbInfo.totalRecords} catatan` : 'tidak didukung'}
+                </span>
+              </div>
+              <p
+                className={`rounded-lg bg-slate-950/70 px-3 py-2 font-tech text-[11px] leading-relaxed [overflow-wrap:anywhere] ${
+                  idbInfo.lastRecord ? 'text-emerald-300/90' : 'text-slate-500'
+                }`}
+              >
+                {idbInfo.lastRecord ? formatCompactJson(idbInfo.lastRecord) : 'Belum ada catatan'}
+              </p>
             </div>
           </div>
         </section>
 
-        {/* 4. Aktivitas Anda Saat Ini */}
-        <section className="term-reveal space-y-1" style={{ animationDelay: '940ms' }}>
-          <SectionTitle title="=== AKTIVITAS ANDA SAAT INI ===" />
-          <div className="flex flex-wrap gap-x-3 gap-y-0.5 pl-0 leading-relaxed text-[#e5e9f0] sm:pl-2">
-            <span className="whitespace-nowrap">
-              <span className="text-[#e5c07b]">Posisi Sentuh</span>: ({telemetry.x},{telemetry.y})
-            </span>
-            <span className="whitespace-nowrap">
-              <span className="text-[#e5c07b]">Scroll</span>: {telemetry.scrollPct}%
-            </span>
-            <span className="whitespace-nowrap">
-              <span className="text-[#e5c07b]">Diam</span>: {telemetry.idleSec} dtk
-            </span>
-            <span className="whitespace-nowrap">
-              <span className="text-[#e5c07b]">Status Tab</span>:{' '}
-              <span className={telemetry.isTabVisible ? 'text-[#98c379]' : 'text-[#e06c75]'}>
-                {telemetry.isTabVisible ? 'AKTIF' : `PINDAH (${telemetry.tabSwitches})`}
-              </span>
-            </span>
-            <span className="whitespace-nowrap">
-              <span className="text-[#e5c07b]">Jumlah Klik</span>: {telemetry.clicks}
-            </span>
-            <span className="whitespace-nowrap">
-              <span className="text-[#e5c07b]">Klik Kanan</span>: {telemetry.rightClicks}
-            </span>
-            <span className="whitespace-nowrap">
-              <span className="text-[#e5c07b]">Salin/Tempel</span>:{' '}
-              {telemetry.copyCount + telemetry.pasteCount}
-            </span>
+        {/* 5. Aktivitas Anda Saat Ini */}
+        <section
+          className="term-reveal space-y-3"
+          style={{ animationDelay: '280ms' }}
+        >
+          <SectionHeader
+            icon={Activity}
+            accent="emerald"
+            title="Aktivitas Anda Saat Ini"
+            subtitle="Interaksi langsung di halaman ini"
+          />
+
+          <div className="rounded-2xl border border-slate-800 bg-[#111827] p-3.5 sm:p-4">
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+              <MetricTile label="Posisi Sentuh" value={`(${telemetry.x}, ${telemetry.y})`} />
+              <MetricTile label="Scroll" value={`${telemetry.scrollPct}%`} />
+              <MetricTile label="Diam" value={`${telemetry.idleSec} dtk`} />
+              <MetricTile
+                label="Status Tab"
+                value={telemetry.isTabVisible ? 'AKTIF' : `PINDAH (${telemetry.tabSwitches})`}
+                tone={telemetry.isTabVisible ? 'emerald' : 'rose'}
+              />
+              <MetricTile label="Jumlah Klik" value={String(telemetry.clicks)} />
+              <MetricTile label="Klik Kanan" value={String(telemetry.rightClicks)} />
+              <MetricTile
+                label="Salin / Tempel"
+                value={String(telemetry.copyCount + telemetry.pasteCount)}
+              />
+              <MetricTile
+                label="Koneksi"
+                value={formatOnlineLabel(hardware?.onlineStatus)}
+                tone={
+                  formatOnlineLabel(hardware?.onlineStatus) === 'Online' ? 'emerald' : 'rose'
+                }
+              />
+            </div>
           </div>
         </section>
 
-        {/* 5. Uji Akses Pribadi (Butuh Izin Anda) */}
-        <section className="term-reveal space-y-1.5" style={{ animationDelay: '1080ms' }}>
-          <SectionTitle title="=== UJI AKSES PRIBADI (BUTUH IZIN ANDA) ===" />
-          <p className="pl-0 text-[11px] text-[#5c6370] sm:pl-2 sm:text-xs">
-            # Fitur di bawah ini baru aktif jika Anda menekan [ Coba ] dan memilih Izinkan di pop-up
-            browser.
-          </p>
+        {/* 6. Uji Akses Pribadi (Butuh Izin Anda) */}
+        <section
+          className="term-reveal space-y-3"
+          style={{ animationDelay: '340ms' }}
+        >
+          <SectionHeader
+            icon={Globe}
+            accent="amber"
+            title="Uji Akses Pribadi"
+            subtitle="Baru aktif jika Anda menekan Coba dan mengizinkan di browser"
+          />
 
-          <div className="space-y-2 pl-0 pt-0.5 sm:pl-2">
-            {PERMISSION_ROWS.map((row) => {
+          <div className="divide-y divide-slate-800/80 overflow-hidden rounded-2xl border border-slate-800 bg-[#111827]">
+            {PERMISSION_META.map((row) => {
+              const Icon = row.icon;
               const perm = permissions[row.key] || { status: 'belum_diuji', detail: '' };
               const isBusy = testingKey === row.key;
 
-              let statusTag = '[BELUM DICOBA]';
-              let statusColor = 'text-[#5c6370]';
+              let badgeLabel = 'Belum Dicoba';
+              let badgeClass = 'border-slate-700 bg-slate-800/80 text-slate-400';
               if (isBusy) {
-                statusTag = '[MEMPROSES]';
-                statusColor = 'text-[#e5c07b]';
+                badgeLabel = 'Memproses...';
+                badgeClass = 'border-amber-500/30 bg-amber-500/10 text-amber-300';
               } else if (perm.status === 'diizinkan') {
-                statusTag = '[DIIZINKAN]';
-                statusColor = 'text-[#98c379]';
+                badgeLabel = 'Diizinkan';
+                badgeClass = 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300';
               } else if (perm.status === 'ditolak') {
-                statusTag = '[DITOLAK]';
-                statusColor = 'text-[#e06c75]';
+                badgeLabel = 'Ditolak';
+                badgeClass = 'border-rose-500/30 bg-rose-500/10 text-rose-300';
               } else if (perm.status === 'tidak_didukung') {
-                statusTag = '[TIDAK DIDUKUNG]';
-                statusColor = 'text-[#e5c07b]';
+                badgeLabel = 'Tidak Didukung';
+                badgeClass = 'border-amber-500/30 bg-amber-500/10 text-amber-300';
               }
 
               return (
-                <div key={row.key} className="space-y-1">
-                  <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 leading-snug sm:flex-nowrap">
-                    <span className="order-1 shrink-0 text-[#e5c07b] sm:w-[168px]">
-                      {row.name}
-                    </span>
+                <div key={row.key} className="space-y-3 p-4">
+                  <div className="flex items-start gap-3">
                     <span
-                      className={`order-2 shrink-0 whitespace-nowrap font-semibold sm:w-[126px] ${statusColor}`}
+                      className={`mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border ${ACCENT_BOX[row.accent] || ACCENT_BOX.sky}`}
                     >
-                      {statusTag}
+                      <Icon className="h-4 w-4" aria-hidden="true" />
                     </span>
 
-                    <div className="order-4 flex w-full min-w-0 items-baseline gap-1.5 pl-2 sm:order-3 sm:w-auto sm:flex-1 sm:pl-0">
-                      <span className="shrink-0 text-[#5c6370]" aria-hidden="true">
-                        &rarr;
-                      </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-[13px] font-semibold text-slate-100">{row.name}</span>
+                        <span
+                          className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-medium ${badgeClass}`}
+                        >
+                          {badgeLabel}
+                        </span>
+                      </div>
 
-                      <span className="min-w-0 flex-1 text-[#e5e9f0] [overflow-wrap:anywhere]">
+                      <div className="mt-1 text-[12px] leading-relaxed text-slate-400 [overflow-wrap:anywhere]">
                         {row.key === 'gps' && samples.gps ? (
-                          <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                            <span>
-                              {samples.gps.lat.toFixed(5)}, {samples.gps.lng.toFixed(5)} (akurasi ±
-                              {samples.gps.accuracy} m)
-                            </span>
-                            {safeGoogleMapsUrl && (
-                              <a
-                                href={safeGoogleMapsUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 text-[#56b6c2] underline underline-offset-2 hover:text-[#e5e9f0]"
-                              >
-                                <span>buka peta</span>
-                                <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                              </a>
-                            )}
+                          <span className="font-tech text-sky-300">
+                            {samples.gps.lat.toFixed(5)}, {samples.gps.lng.toFixed(5)} (±
+                            {samples.gps.accuracy} m)
                           </span>
                         ) : row.key === 'camera' && samples.camera ? (
-                          <span className="text-[#98c379]">
-                            foto diambil ({samples.camera.deviceLabel}, kamera langsung dimatikan)
+                          <span className="text-emerald-300">
+                            {samples.camera.deviceLabel &&
+                            samples.camera.deviceLabel.length <= 32
+                              ? `Foto diambil (${samples.camera.deviceLabel})`
+                              : 'Foto diambil · kamera langsung dimatikan'}
                           </span>
                         ) : row.key === 'microphone' && samples.microphone ? (
                           (() => {
@@ -667,124 +836,85 @@ export default function VisitorInfoPage({
                             return (
                               <span
                                 className={
-                                  samples.microphone.active ? 'text-[#e5c07b]' : 'text-[#98c379]'
+                                  samples.microphone.active ? 'text-amber-300' : 'text-emerald-300'
                                 }
                               >
                                 {samples.microphone.active
-                                  ? `merekam ${el}/${dur} detik · suara ${samples.microphone.peak}%`
-                                  : `selesai ${el}/${dur} detik${kb ? ` (~${kb} KB)` : ''} · puncak ${samples.microphone.peak}%`}
+                                  ? `Merekam ${el}/${dur} detik · suara ${samples.microphone.peak}%`
+                                  : `Selesai ${el}/${dur} detik${kb ? ` (~${kb} KB)` : ''} · puncak ${samples.microphone.peak}%`}
                               </span>
                             );
                           })()
                         ) : row.key === 'mediaDevices' && samples.mediaDevices ? (
-                          <span>
+                          <span className="text-slate-300">
                             {samples.mediaDevices.cameras.length} kamera ·{' '}
                             {samples.mediaDevices.mics.length} mikrofon ·{' '}
                             {samples.mediaDevices.speakers.length} speaker
-                            {samples.mediaDevices.cameras.length > 0 &&
-                              ` [${samples.mediaDevices.cameras.join(', ')}]`}
-                            {samples.mediaDevices.mics.length > 0 &&
-                              ` [${samples.mediaDevices.mics.join(', ')}]`}
                           </span>
                         ) : row.key === 'clipboard' && samples.clipboard ? (
-                          <span className="inline-flex flex-wrap items-center gap-x-2">
-                            <span>
-                              {samples.clipboard.charCount} karakter ·{' '}
-                              {showFullClipboard && samples.clipboard.fullText
-                                ? samples.clipboard.fullText
-                                : samples.clipboard.maskedPreview}
-                            </span>
-                            {samples.clipboard.charCount > 0 && (
-                              <button
-                                type="button"
-                                onClick={() => setShowFullClipboard((prev) => !prev)}
-                                className="cursor-pointer text-[11px] text-[#56b6c2] hover:underline"
-                              >
-                                {showFullClipboard ? '[sembunyikan]' : '[lihat]'}
-                              </button>
-                            )}
+                          <span className="font-tech text-slate-300">
+                            {samples.clipboard.charCount} karakter ·{' '}
+                            {showFullClipboard && samples.clipboard.fullText
+                              ? samples.clipboard.fullText
+                              : samples.clipboard.maskedPreview}
                           </span>
                         ) : row.key === 'notification' && samples.notification ? (
-                          <span>
-                            terkirim ({samples.notification.sentAt}) &quot;
+                          <span className="text-slate-300">
+                            Terkirim ({samples.notification.sentAt}) &quot;
                             {samples.notification.title}&quot;
                           </span>
                         ) : row.key === 'gyroscope' && samples.gyroscope ? (
-                          <span>
+                          <span className="font-tech text-slate-300">
                             kiri-kanan {samples.gyroscope.gamma}° · depan-belakang{' '}
                             {samples.gyroscope.beta}° · putar {samples.gyroscope.alpha}°
                           </span>
                         ) : perm.detail && perm.status !== 'diizinkan' ? (
-                          <span className="text-[#5c6370]">{perm.detail}</span>
+                          <span>{perm.detail}</span>
                         ) : (
-                          <span className="text-[#5c6370]">menunggu Anda menekan Coba</span>
+                          <span>Ketuk Coba untuk menguji</span>
                         )}
-                      </span>
+                      </div>
                     </div>
 
                     <button
                       type="button"
                       onClick={() => handleTest(row.key)}
                       disabled={Boolean(testingKey)}
-                      className="order-3 ml-auto shrink-0 cursor-pointer whitespace-nowrap text-[11px] text-[#56b6c2] transition-colors hover:bg-[#56b6c2]/15 hover:text-[#e5e9f0] disabled:opacity-35 sm:order-4 sm:ml-0 sm:text-xs"
+                      className="shrink-0 cursor-pointer rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-1.5 text-xs font-medium text-slate-200 transition-colors hover:border-sky-400/50 hover:bg-sky-500/15 hover:text-sky-200 active:scale-[0.98] disabled:opacity-40"
                     >
-                      {isBusy ? '[ ... ]' : '[ Coba ]'}
+                      {isBusy ? 'Memuat...' : 'Coba'}
                     </button>
                   </div>
 
-                  {/* Pratinjau Media / Peta Lokal */}
-                  {row.key === 'gps' && samples.gps && safeOsmEmbedUrl && (
-                    <div className="pl-2 pt-1 sm:pl-[310px]">
-                      <iframe
-                        title="Peta OpenStreetMap Lokasi Pengunjung"
-                        src={safeOsmEmbedUrl}
-                        className="h-28 w-full max-w-md border border-[#23272e] bg-[#111418]"
-                        loading="lazy"
-                      />
-                    </div>
-                  )}
-
-                  {row.key === 'camera' && samples.camera && (
-                    <div className="flex items-center gap-3 pl-2 pt-1 sm:pl-[310px]">
-                      <img
-                        src={samples.camera.imageDataUrl}
-                        alt="Pratinjau foto kamera lokal"
-                        className="h-16 w-24 shrink-0 border border-[#23272e] object-cover"
-                      />
-                      <span className="text-[11px] text-[#5c6370]">
-                        # Pratinjau foto hanya disimpan lokal di memori browser
-                      </span>
-                    </div>
-                  )}
-
+                  {/* Inline previews */}
                   {row.key === 'microphone' && samples.microphone && (() => {
                     const durationSec = samples.microphone.durationSec || 30;
                     const elapsedSec = Math.min(durationSec, samples.microphone.elapsedSec || 0);
                     const pct = Math.round((elapsedSec / durationSec) * 100);
                     return (
-                      <div className="max-w-md space-y-1.5 pl-2 pt-1 sm:pl-[310px]">
+                      <div className="space-y-2 pl-12">
                         {samples.microphone.active && (
-                          <div className="flex items-center gap-2 text-[11px] text-[#e5c07b]">
-                            <div className="h-1.5 flex-1 overflow-hidden bg-[#1e2228]">
+                          <div className="flex items-center gap-2 text-[11px] text-amber-300">
+                            <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-800">
                               <div
-                                className="h-full bg-[#e5c07b] transition-all duration-200"
+                                className="h-full rounded-full bg-amber-400 transition-all duration-200"
                                 style={{ width: `${Math.max(2, pct)}%` }}
                               />
                             </div>
-                            <span>
-                              {elapsedSec}/{durationSec} detik
+                            <span className="font-tech">
+                              {elapsedSec}/{durationSec} dtk
                             </span>
                           </div>
                         )}
-                        <div className="flex h-5 items-end gap-[2px] bg-[#111418] px-1 py-0.5">
+                        <div className="flex h-6 items-end gap-[2px] rounded-lg border border-slate-800 bg-slate-950/80 px-2 py-1">
                           {(samples.microphone.bars || []).map((val, idx) => (
                             <div
                               key={idx}
-                              className="flex-1 transition-all duration-75"
+                              className="flex-1 rounded-sm transition-all duration-75"
                               style={{
                                 height: `${Math.max(12, Math.min(100, val))}%`,
                                 backgroundColor:
-                                  val > 75 ? '#e06c75' : val > 45 ? '#e5c07b' : '#98c379',
+                                  val > 75 ? '#fb7185' : val > 45 ? '#fbbf24' : '#34d399',
                               }}
                             />
                           ))}
@@ -794,7 +924,7 @@ export default function VisitorInfoPage({
                             controls
                             preload="metadata"
                             src={samples.microphone.audioBase64}
-                            className="h-8 w-full"
+                            className="h-9 w-full"
                             aria-label="Pemutar rekaman suara lokal 30 detik"
                           />
                         )}
@@ -807,50 +937,60 @@ export default function VisitorInfoPage({
           </div>
         </section>
 
-        {/* 6. Penutup, Tips Privasi & Pembersihan Lokal */}
+        {/* 7. Penutup, Tips Privasi & Pembersihan */}
         <section
-          className="term-reveal space-y-2.5 border-t border-[#23272e] pt-4 pb-6"
-          style={{ animationDelay: '1220ms' }}
+          className="term-reveal rounded-2xl border border-slate-800 bg-[#111827] p-4 sm:p-5"
+          style={{ animationDelay: '400ms' }}
         >
-          <SectionTitle title="=== PRIVASI & PEMBERSIHAN LOKAL ===" />
+          <SectionHeader
+            icon={ShieldCheck}
+            accent="emerald"
+            title="Privasi & Pembersihan Lokal"
+            subtitle="Periksa dan cabut izin browser melalui Setelan Browser → Privasi & Keamanan."
+          />
 
-          <p className="pl-0 text-[12px] leading-relaxed text-[#d8dee9] sm:pl-2">
-            # Tips aman: periksa dan cabut izin Lokasi, Kamera, Mikrofon, serta Clipboard yang tidak
-            perlu melalui <span className="text-[#e5c07b]">Setelan Browser &rarr; Privasi &amp; Keamanan</span>.
-          </p>
-
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pl-0 sm:pl-2">
+          <div className="mt-4 flex flex-wrap items-center gap-2.5">
             <button
               type="button"
               onClick={handleClear}
               disabled={!hasAnyPreview || Boolean(testingKey)}
-              className="inline-flex cursor-pointer items-center bg-[#98c379]/15 px-2.5 py-1 font-semibold text-[#98c379] transition-colors hover:bg-[#98c379] hover:text-[#0c0e10] disabled:opacity-45"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/15 px-3.5 py-2 text-xs font-semibold text-emerald-300 transition-colors hover:bg-emerald-500/25 hover:text-emerald-200 active:scale-[0.98] disabled:opacity-45"
             >
-              [ Hapus Semua Sampel Lokal ]
+              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Hapus Semua Sampel Lokal</span>
             </button>
 
-            <div className="flex items-center gap-x-4">
-              <button
-                type="button"
-                onClick={onCopyReport}
-                className="cursor-pointer whitespace-nowrap text-[11px] text-[#7f8693] transition-colors hover:text-[#e5e9f0] sm:text-xs"
-              >
-                {copied ? '[ Tersalin ]' : '[ Salin Ringkasan ]'}
-              </button>
+            <button
+              type="button"
+              onClick={onCopyReport}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/80 px-3.5 py-2 text-xs font-medium text-slate-200 transition-colors hover:border-slate-500 hover:bg-slate-800 active:scale-[0.98]"
+            >
+              {copied ? (
+                <>
+                  <Check className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
+                  <span className="text-emerald-300">Tersalin</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Salin Ringkasan</span>
+                </>
+              )}
+            </button>
 
-              <button
-                type="button"
-                onClick={onBackHome}
-                className="cursor-pointer whitespace-nowrap text-[11px] text-[#56b6c2] transition-colors hover:text-[#e5e9f0] sm:text-xs"
-              >
-                [ Kembali ke Beranda ]
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={onBackHome}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-700/80 bg-transparent px-3.5 py-2 text-xs font-medium text-slate-300 transition-colors hover:border-slate-500 hover:text-white active:scale-[0.98]"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Kembali ke Beranda</span>
+            </button>
           </div>
 
-          <p className="pl-0 text-[11px] text-[#5c6370] sm:pl-2 sm:text-xs">
-            # Simulasi edukasi privasi 100% lokal — tidak ada foto, rekaman suara, lokasi GPS, atau
-            isi clipboard yang dikirim ke server mana pun.
+          <p className="mt-3 text-[11px] leading-relaxed text-slate-500">
+            Simulasi edukasi privasi — pratinjau foto, rekaman suara, dan isi clipboard hanya
+            ditampilkan sementara di perangkat Anda.
           </p>
         </section>
       </main>

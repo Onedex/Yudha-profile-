@@ -1,28 +1,71 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowRight, Mail, Phone, X } from 'lucide-react';
+import { ArrowRight, Mail, Phone, Sparkles, X } from 'lucide-react';
+
+const PORTFOLIO_FILTERS = ['All', 'Systems & Web', 'Automation', 'HR & Writing'];
 
 const PORTFOLIO_ITEMS = [
   {
-    tag: 'Systems & Automation',
-    title: 'Otomatisasi Alur Kerja Operasional',
-    desc: 'Mengubah proses manual berbasis spreadsheet dan chat menjadi alur kerja digital terintegrasi dengan pelacakan status real-time.',
+    index: '01',
+    title: 'Naskah Studio (for Limena)',
+    featured: true,
+    category: 'Systems & Web',
+    tags: ['Workflow Automation', 'Publishing Tech', 'Web App'],
+    desc: 'An internal publishing workspace built for Limena to streamline manuscript processing—transforming raw drafts into publication-ready books with less manual formatting and faster turnaround.',
   },
   {
-    tag: 'Web & Web App',
-    title: 'Aplikasi Web Ringan & Dashboard Internal',
-    desc: 'Pengembangan website profesional dan portal operasional cepat berbasis React & API modern yang rapi di layar mobile maupun desktop.',
+    index: '02',
+    title: 'Limenatoon',
+    featured: true,
+    category: 'Systems & Web',
+    tags: ['Web Platform', 'Content Automation', 'AI Pipeline'],
+    link: 'https://limenatoon.web.id',
+    linkLabel: 'Visit Site',
+    desc: 'An automated web novel platform powered by a custom content scheduling and publishing pipeline—delivering serialized fiction seamlessly to readers with minimal manual intervention.',
   },
   {
-    tag: 'Psychology & HR',
-    title: 'Riset Data & Asesmen SDM Non-Klinis',
-    desc: 'Pendampingan analisis data kuantitatif/statistik psikologi serta penyusunan instrumen asesmen kompetensi organisasi non-klinis.',
+    index: '03',
+    title: 'Custom HRIS & KPI Systems',
+    featured: false,
+    category: 'HR & Writing',
+    tags: ['Web App', 'People Analytics', 'HR Tech'],
+    desc: 'Tailored HR management platforms covering employee databases, attendance, and KPI performance tracking—combining web engineering with Psychology-backed evaluation metrics.',
+  },
+  {
+    index: '04',
+    title: 'Data Entry Automation',
+    featured: false,
+    category: 'Automation',
+    tags: ['Browser Automation', 'Scripting', 'Operations'],
+    desc: 'Custom bulk data-entry and workflow automation scripts built for authorized systems, eliminating repetitive manual input and significantly reducing processing time and human error.',
+  },
+  {
+    index: '05',
+    title: 'Corporate Letter Generator',
+    featured: false,
+    category: 'Automation',
+    tags: ['Web Tool', 'Document Automation', 'Print-Ready'],
+    desc: 'A lightweight web-based document generator with pre-built company letter templates—allowing teams to simply fill in the details and instantly export or print polished, standardized official letters.',
+  },
+  {
+    index: '06',
+    title: 'Authored & Co-Authored Books',
+    featured: false,
+    category: 'HR & Writing',
+    tags: ['Author', 'Psychology', 'Publishing'],
+    desc: 'Published and upcoming book projects spanning applied psychology, self-development, and practical knowledge—including collaborative works co-authored with fellow psychology practitioners.',
   },
 ];
 
 export default function HomePage({ onOpenVisitorInfo }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [portfolioOpen, setPortfolioOpen] = useState(false);
+  const [activeFilter, setActiveFilter] = useState('All');
   const [portraitError, setPortraitError] = useState(false);
+
+  const filteredProjects =
+    activeFilter === 'All'
+      ? PORTFOLIO_ITEMS
+      : PORTFOLIO_ITEMS.filter((item) => item.category === activeFilter);
 
   useEffect(() => {
     if (!portfolioOpen && !menuOpen) return;
@@ -177,14 +220,15 @@ export default function HomePage({ onOpenVisitorInfo }) {
               </button>
             </h1>
 
-            <p className="font-sans text-[12.5px] font-medium tracking-wide text-[#f0d8b0]/90 sm:text-sm">
-              Systems Transformation &bull; Web &amp; Automation &bull; Psychology
+            <p className="font-sans max-w-xl text-balance text-[12px] font-medium leading-relaxed tracking-wide text-[#f0d8b0]/90 sm:text-[13.5px]">
+              Workflow Transformation &bull;{' '}
+              <span className="whitespace-nowrap">Data &amp; Automation</span> &bull;{' '}
+              <span className="whitespace-nowrap">Behavioral Research</span>
             </p>
 
             <p className="font-sans max-w-md text-[13px] font-normal leading-relaxed text-[#f5e8d8]/75 sm:text-[14.5px]">
-              Lulusan S1 Psikologi di Surabaya yang berfokus merombak alur kerja menjadi sistem
-              digital otomatis, membangun website ringan, serta mendampingi riset &amp; asesmen SDM
-              non-klinis.
+              Turning complex workflows into seamless automated systems. Blending a background in
+              Psychology with web development and data-driven research to drive real efficiency.
             </p>
 
             {/* Dua Tombol Pil Sejajar Kiri */}
@@ -194,7 +238,7 @@ export default function HomePage({ onOpenVisitorInfo }) {
                 onClick={handleOpenPortfolio}
                 className="inline-flex min-h-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-full border border-[#f0d8b0] bg-[#f0d8b0] px-5 py-2.5 font-sans text-[12.5px] font-medium leading-none tracking-wide text-[#1e070b] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#f7e7ca] hover:shadow-[0_6px_20px_rgba(240,216,176,0.22)] active:translate-y-0 active:scale-[0.98] whitespace-nowrap"
               >
-                <span>Lihat Portofolio</span>
+                <span>View Portfolio</span>
                 <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               </button>
 
@@ -203,7 +247,7 @@ export default function HomePage({ onOpenVisitorInfo }) {
                 onClick={handleOpenAboutTwist}
                 className="inline-flex min-h-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-full border border-[#f0d8b0]/40 bg-transparent px-5 py-2.5 font-sans text-[12.5px] font-medium leading-none tracking-wide text-[#f5e8d8] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#f0d8b0] hover:bg-[#f0d8b0]/10 active:translate-y-0 active:scale-[0.98] whitespace-nowrap"
               >
-                <span>Tentang Saya</span>
+                <span>About Me</span>
               </button>
             </div>
           </div>
@@ -217,62 +261,144 @@ export default function HomePage({ onOpenVisitorInfo }) {
         </p>
       </footer>
 
-      {/* Overlay Modal Portofolio (agar Beranda tetap 1 layar penuh) */}
+      {/* Overlay Modal Portofolio (Editorial Dark Maroon & Gold) */}
       {portfolioOpen && (
         <div
           role="dialog"
           aria-modal="true"
           aria-labelledby="portfolio-modal-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#100306]/80 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0d0205]/85 p-3 backdrop-blur-md sm:p-5"
           onClick={() => setPortfolioOpen(false)}
         >
           <div
-            className="max-h-[85dvh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-[#f0d8b0]/30 bg-[#1e070b] p-5 text-left shadow-2xl sm:p-7"
+            className="relative max-h-[88dvh] w-full max-w-5xl overflow-y-auto rounded-3xl border border-[#f0d8b0]/28 bg-[linear-gradient(160deg,#1d060b_0%,#290a11_55%,#1b050a_100%)] p-5 text-left shadow-[0_30px_90px_rgba(0,0,0,0.65)] sm:p-8"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-start justify-between gap-4 border-b border-[#f0d8b0]/15 pb-3">
+            {/* Header */}
+            <div className="flex items-start justify-between gap-4 border-b border-[#f0d8b0]/15 pb-5">
               <div>
-                <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-[#c9a980]">
-                  Fokus Layanan &amp; Karya
+                <p className="font-sans text-[10px] font-medium uppercase tracking-[0.24em] text-[#d8b88a]/90 sm:text-[11px]">
+                  Selected Work &amp; Systems
                 </p>
                 <h2
                   id="portfolio-modal-title"
-                  className="font-serif mt-1 text-xl font-semibold text-[#f5e8d8] sm:text-2xl"
+                  className="font-serif mt-1.5 text-2xl font-medium tracking-tight text-[#f5e8d8] sm:text-3xl"
                 >
-                  Portofolio &amp; Pendekatan Kerja
+                  Portfolio
                 </h2>
               </div>
               <button
                 type="button"
                 onClick={() => setPortfolioOpen(false)}
-                aria-label="Tutup portofolio"
-                className="inline-flex cursor-pointer items-center justify-center rounded-full border border-[#f0d8b0]/30 p-1.5 text-[#f5e8d8] transition-colors hover:border-[#f0d8b0] hover:text-[#f0d8b0]"
+                aria-label="Close portfolio"
+                className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#f0d8b0]/30 bg-[#150408]/60 text-[#f5e8d8] transition-all duration-200 hover:border-[#f0d8b0] hover:bg-[#f0d8b0]/12 hover:text-[#f0d8b0] active:scale-95"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
 
-            <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
-              {PORTFOLIO_ITEMS.map((item) => (
+            {/* Category Filter Pills */}
+            <div
+              role="tablist"
+              aria-label="Filter portfolio projects"
+              className="mt-5 flex flex-wrap items-center gap-2"
+            >
+              {PORTFOLIO_FILTERS.map((filter) => {
+                const isActive = activeFilter === filter;
+                return (
+                  <button
+                    key={filter}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    onClick={() => setActiveFilter(filter)}
+                    className={`cursor-pointer rounded-full border px-4 py-1.5 font-sans text-[12px] font-medium tracking-wide transition-all duration-200 active:scale-[0.98] ${
+                      isActive
+                        ? 'border-[#f0d8b0] bg-[#f0d8b0] text-[#1e070b] shadow-[0_4px_16px_rgba(240,216,176,0.18)]'
+                        : 'border-[#f0d8b0]/22 bg-[#160409]/55 text-[#e8d5c4]/85 hover:border-[#f0d8b0]/55 hover:bg-[#f0d8b0]/10 hover:text-[#f5e8d8]'
+                    }`}
+                  >
+                    {filter}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Cards Grid */}
+            <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
+              {filteredProjects.map((item) => (
                 <article
-                  key={item.title}
-                  className="flex flex-col border border-[#f0d8b0]/18 bg-[#150408]/75 p-4"
+                  key={item.index}
+                  className={`group relative flex flex-col overflow-hidden rounded-2xl border p-5 transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_16px_38px_rgba(0,0,0,0.42)] sm:p-6 ${
+                    item.featured
+                      ? 'border-[#f0d8b0]/40 bg-[linear-gradient(155deg,rgba(62,16,27,0.88)_0%,rgba(28,7,12,0.92)_100%)] hover:border-[#f0d8b0]/70'
+                      : 'border-[#f0d8b0]/18 bg-[linear-gradient(155deg,rgba(44,11,19,0.72)_0%,rgba(21,5,9,0.86)_100%)] hover:border-[#f0d8b0]/45'
+                  }`}
                 >
-                  <span className="text-[10px] font-medium uppercase tracking-[0.18em] text-[#c9a980]">
-                    {item.tag}
-                  </span>
-                  <h3 className="font-serif mt-1.5 text-base font-semibold leading-snug text-[#f5e8d8]">
+                  {item.featured && (
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#f0d8b0]/80 to-transparent"
+                    />
+                  )}
+
+                  {/* Top Row: Index Badge + Featured Accent */}
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center rounded-md border border-[#f0d8b0]/22 bg-[#f0d8b0]/[0.07] px-2 py-0.5 font-tech text-[11px] font-medium tracking-[0.14em] text-[#f0d8b0]">
+                      {item.index}
+                    </span>
+
+                    {item.featured && (
+                      <span className="inline-flex items-center gap-1 rounded-full border border-[#f0d8b0]/38 bg-[#f0d8b0]/14 px-2.5 py-0.5 font-sans text-[10.5px] font-semibold tracking-wide text-[#f7e7ca]">
+                        <Sparkles className="h-3 w-3 shrink-0" aria-hidden="true" />
+                        <span>Featured</span>
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Title */}
+                  <h3 className="font-serif mt-4 text-[19px] font-medium leading-snug tracking-tight text-[#f5e8d8] transition-colors group-hover:text-[#f7e7ca] sm:text-[20px]">
                     {item.title}
                   </h3>
-                  <p className="mt-2 text-xs leading-relaxed text-[#d4bfb0]">
+
+                  {/* Tags */}
+                  <div className="mt-3 flex flex-wrap gap-1.5">
+                    {item.tags.map((tag) => (
+                      <span
+                        key={tag}
+                        className="rounded-full border border-[#f0d8b0]/18 bg-[#120307]/60 px-2.5 py-1 font-sans text-[11px] font-medium leading-none text-[#e8d5c4]/90"
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+
+                  {/* Description */}
+                  <p className="mt-3.5 font-sans text-[13px] leading-relaxed text-[#e6d5c5]/82">
                     {item.desc}
                   </p>
+
+                  {/* Optional External Link CTA */}
+                  {item.link && (
+                    <div className="mt-auto pt-5">
+                      <a
+                        href={item.link}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded-full border border-[#f0d8b0]/55 bg-[#f0d8b0]/12 px-4 py-2 font-sans text-[12px] font-semibold tracking-wide text-[#f5e8d8] transition-all duration-200 hover:border-[#f0d8b0] hover:bg-[#f0d8b0] hover:text-[#1e070b] active:scale-[0.98]"
+                      >
+                        <span>{item.linkLabel || 'Visit Site'}</span>
+                        <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      </a>
+                    </div>
+                  )}
                 </article>
               ))}
             </div>
 
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#f0d8b0]/15 pt-4 text-xs text-[#cbb6a6]">
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+            {/* Footer */}
+            <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-[#f0d8b0]/15 pt-4 text-xs text-[#cbb6a6]">
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5">
                 <a
                   href="https://wa.me/6289632679304"
                   target="_blank"
@@ -293,9 +419,9 @@ export default function HomePage({ onOpenVisitorInfo }) {
               <button
                 type="button"
                 onClick={handleOpenAboutTwist}
-                className="cursor-pointer rounded-full border border-[#f0d8b0]/45 px-4 py-1.5 text-xs font-medium text-[#f0d8b0] transition-colors hover:bg-[#f0d8b0]/10"
+                className="cursor-pointer rounded-full border border-[#f0d8b0]/45 px-4 py-1.5 font-medium text-[#f0d8b0] transition-colors hover:bg-[#f0d8b0]/10"
               >
-                Tentang Saya &rarr;
+                About Me &rarr;
               </button>
             </div>
           </div>
